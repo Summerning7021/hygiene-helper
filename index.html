@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hygiene helper</title>
+<meta name="claude:search" content="A child-friendly hygiene page with six pastel topic icons. Tap the toothbrush to see a two-sided task board, then press Start for an 8-step toothbrushing routine with a countdown ring, an animated mouth where dirt fades, Good job feedback and a final celebration. Looks like a soft kawaii learning game; also a brushing timer.">
+<style>
+:root{
+  /* layout: one focus per screen, big rounded tiles, soft pastel kawaii palette */
+  --bg:#FFFDF5; --surface:#FFFFFF; --ink:#4A4A4A; --muted:#6F6F6F;
+  --green:#C8F0C8; --blue:#A8DCFA; --yellow:#FFE08A; --pink:#FFC9D6; --dirt:#BA7517; --accent:#2E9B5A;
+  --font:"Nunito","Quicksand","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1E2622;--surface:#2A3530;--ink:#F1F1EA;--muted:#B9C2BC;--green:#2F5A3E;--blue:#2B5870;--yellow:#6B5A1F;--pink:#6A3C4A;--accent:#6FD59A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1E2622;--surface:#2A3530;--ink:#F1F1EA;--muted:#B9C2BC;--green:#2F5A3E;--blue:#2B5870;--yellow:#6B5A1F;--pink:#6A3C4A;--accent:#6FD59A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:18px;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.screen{display:none;min-height:100%}
+.screen.on{display:block}
+.btn{border:3px solid var(--ink);background:var(--yellow);border-radius:999px;min-height:56px;padding:10px 28px;font-weight:800;font-size:1.1rem;box-shadow:0 5px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.btn.go{background:var(--green);font-size:1.5rem;padding:14px 44px}
+.btn.soft{background:var(--surface);box-shadow:none;border-width:2px;min-height:48px;padding:8px 18px;font-size:1rem}
+.btn.soft[aria-pressed="true"]{background:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<style>
+#home{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top svg{width:84px;height:84px;flex:none}
+.top h1{font-size:2.2rem}
+.def{background:var(--blue);border:3px solid var(--ink);border-radius:28px;padding:18px 24px;margin:18px 0;font-size:1.5rem;font-weight:800}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;padding:0;list-style:none;margin:12px 0 28px}
+.why li{background:var(--surface);border:3px solid var(--ink);border-radius:22px;padding:14px 16px}
+.why li:nth-child(3n+1){background:var(--green)}.why li:nth-child(3n+2){background:var(--yellow)}.why li:nth-child(3n){background:var(--pink)}
+.why b{display:block;font-size:1.15rem}
+.why span{font-size:.95rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:12px}
+.tile{position:relative;border:3px solid var(--ink);border-radius:28px;background:var(--surface);padding:14px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 6px 0 var(--ink);min-height:200px}
+.tile svg{width:110px;height:110px}
+.tile strong{font-size:1.15rem;text-align:center}
+.tile small{color:var(--muted);font-weight:700}
+.tile.off{opacity:.7;box-shadow:none;cursor:default}
+.tile.live{background:var(--green)}
+.tile.live:hover svg{transform:rotate(-8deg) scale(1.06)}
+.tile svg{transition:transform .25s}
+.tile.spin svg{animation:spin .7s ease-in-out}
+@keyframes spin{to{transform:rotate(360deg) scale(1.25)}}
+.note{color:var(--muted);font-size:.9rem;margin-top:22px}
+.tile,.why li,.def,.top svg,.top h1{will-change:transform}
+</style>
+<section id="home" class="screen on" aria-label="Hygiene home">
+  <div class="top">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 14c-12 2-18 14-15 30 2 12 6 18 8 30 1 8 6 12 9 3l4-16c2-5 8-5 10 0l4 16c3 9 8 5 9-3 2-12 6-18 8-30 3-16-3-28-15-30-6-1-10 3-15 3s-4-4-7-3z" transform="translate(2 2) scale(.95)" fill="#fff" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="42" r="4" fill="#4A4A4A"/><circle cx="62" cy="42" r="4" fill="#4A4A4A"/><path d="M44 52q7 7 14 0" fill="none" stroke="#4A4A4A" stroke-width="3.5" stroke-linecap="round"/><circle cx="33" cy="51" r="4.5" fill="#FFC9D6"/><circle cx="69" cy="51" r="4.5" fill="#FFC9D6"/></svg>
+    <h1>Hygiene</h1>
+    <button class="btn soft" id="parentBtn" style="margin-left:auto">Parent view</button>
+  </div>
+  <div class="def">Hygiene means keeping our body and surroundings clean.</div>
+  <h2>Good hygiene is important because:</h2>
+  <ul class="why">
+    <li><b>1. Prevents illness</b><span>It helps stop germs from making us sick.</span></li>
+    <li><b>2. Keeps our body clean</b><span>It removes dirt, sweat and germs.</span></li>
+    <li><b>3. Protects our teeth</b><span>Brushing our teeth prevents tooth decay and bad breath.</span></li>
+    <li><b>4. Keeps us smelling fresh</b><span>Washing our body and wearing clean clothes help us smell good.</span></li>
+    <li><b>5. Protects others</b><span>Good hygiene helps prevent germs from spreading to our friends and family.</span></li>
+    <li><b>6. Makes us feel confident</b><span>When we are clean, we feel fresh, comfortable and happy.</span></li>
+  </ul>
+  <h2>Examples of good hygiene</h2>
+  <div class="tiles" id="tiles"></div>
+  <p class="note">Prototype. Only toothbrushing is ready. Timings are a first proposal to test with real children.</p>
+</section>
+
+<!-- INTRO: board display -->
+<style>
+#intro{max-width:1000px;margin:0 auto;padding:16px;display:none}
+#intro.on{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:24px;align-items:center}
+.flip{perspective:1400px}
+.flipin{position:relative;aspect-ratio:1055/1491;transition:transform .8s;transform-style:preserve-3d}
+.flipin.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:inline-size;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff}
+.face img{width:100%;height:100%;display:block}
+.face.b{transform:rotateY(180deg)}
+.lb{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#4A4A4A;line-height:1;white-space:nowrap}
+.introtxt{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.introtxt h2{font-size:2rem}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:700px){#intro.on{grid-template-columns:1fr}.flip{max-width:360px;margin:0 auto}}
+</style>
+<section id="intro" class="screen" aria-label="Task board">
+  <div class="flip"><div class="flipin" id="flipin">
+    <div class="face f"><img src="board-front.webp" alt="Front of the task board: Next, Now with the mouth model, and the 8-step checklist">
+      <div class="lb" style="left:24%;top:3.6%;width:72%;height:10%;font-size:6.2cqw">Brush my teeth</div>
+      <div class="lb" style="left:5%;top:19%;width:44%;height:7%;font-size:4.6cqw">Next</div>
+      <div class="lb" style="left:5%;top:33.6%;width:44%;height:5%;font-size:4.4cqw;display:none">Now</div>
+    </div>
+    <div class="face b"><img src="board-back.webp" alt="Back of the task board: name tag, First and Then, adult check, Help and Break cards">
+      <div class="lb" style="left:3%;top:6.5%;width:64%;height:8%;font-size:5cqw">Name tag</div>
+      <div class="lb" style="left:3%;top:40.4%;width:22%;height:3.4%;font-size:3.4cqw">First</div>
+      <div class="lb" style="left:62%;top:29%;width:28%;height:4%;font-size:4cqw;opacity:.6">Then</div>
+      <div class="lb" style="left:3%;top:48%;width:94%;height:4%;font-size:3.4cqw">Adult check</div>
+      <div class="lb" style="left:13.9%;top:60%;width:8%;height:4.4%;font-size:5cqw">I</div><div class="lb" style="left:35.2%;top:60%;width:8%;height:4.4%;font-size:5cqw">G</div><div class="lb" style="left:56.7%;top:60%;width:8%;height:4.4%;font-size:5cqw">V</div><div class="lb" style="left:78.1%;top:60%;width:8%;height:4.4%;font-size:5cqw">P</div>
+    </div>
+  </div></div>
+  <div class="introtxt">
+    <h2>Let's brush our teeth</h2>
+    <div class="seg"><button class="btn soft" id="sideF" aria-pressed="true">Board front</button><button class="btn soft" id="sideB" aria-pressed="false">Board back</button></div>
+    <p>8 small steps. Follow the checklist on your board.</p>
+    <button class="btn go" id="startBtn">Start</button>
+    <div class="opts">
+      <button class="btn soft" id="optSound" aria-pressed="true">Sound on</button>
+      <button class="btn soft" id="optCalm" aria-pressed="false">Calm mode</button>
+      <button class="btn soft" id="optFast" aria-pressed="false" title="For teachers: shortens every timer to try the page quickly">Teacher demo: fast timers</button>
+    </div>
+    <button class="btn soft" id="backHome">Back</button>
+  </div>
+</section>
+
+<!-- PARENT VIEW -->
+<style>
+#parent{max-width:900px;margin:0 auto;padding:20px 16px 48px}
+#parent h1{font-size:2rem;margin-bottom:6px}
+.pname{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.pname input{font:inherit;border:3px solid var(--ink);border-radius:16px;padding:8px 14px;background:var(--surface);color:var(--ink);min-height:48px;min-width:220px}
+.lamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0 26px}
+.lamp{display:flex;align-items:center;gap:12px;border:3px dashed var(--muted);border-radius:20px;padding:12px 14px;background:transparent;color:var(--muted);font-weight:800}
+.bulb{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid var(--muted);background:transparent}
+.lamp.on{border:3px solid var(--ink);background:var(--yellow);color:var(--ink)}
+.lamp.on .bulb{background:#FFD23F;border-color:var(--ink);box-shadow:0 0 0 6px rgba(255,210,63,.45),0 0 18px 6px rgba(255,210,63,.7)}
+.lamp small{display:block;font-weight:700;font-size:.8rem}
+.lamp button{margin-left:auto;padding:4px 12px;min-height:40px;font-size:.85rem;white-space:nowrap;flex:none}
+#topicLamps{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.sum{background:var(--blue);border:3px solid var(--ink);border-radius:22px;padding:14px 18px;font-weight:800}
+.fine{color:var(--muted);font-size:.9rem}
+</style>
+<section id="parent" class="screen" aria-label="Parent view">
+  <h1>Parent view</h1>
+  <p class="fine">A lit lamp means the child has finished it. A dark lamp means not yet.</p>
+  <div class="pname"><label for="childName"><b>Child's name</b></label><input id="childName" maxlength="30" placeholder="Type a name" autocomplete="off"></div>
+  <div class="sum" id="pSum"></div>
+  <h2 style="margin-top:22px">Toothbrushing steps</h2>
+  <div class="lamps" id="stepLamps"></div>
+  <h2>Hygiene topics</h2>
+  <div class="lamps" id="topicLamps"></div>
+  <p class="fine">Prototype note: progress is saved only in this browser on this device. To let parents and teachers see the same child from different phones, the page needs a sign-in and a shared database, which is the next step.</p>
+  <div class="ctrls" style="justify-content:flex-start;display:flex;gap:10px;flex-wrap:wrap"><button class="btn soft" id="pBack">Back</button><button class="btn soft" id="pReset">Reset progress</button></div>
+</section>
+
+<!-- SESSION -->
+<style>
+#session{height:100%;padding:12px 16px;position:relative}
+#session.on{display:grid;grid-template-columns:minmax(240px,32%) 1fr;gap:20px}
+.side{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;min-width:0}
+.ringw{position:relative;width:min(100%,260px);aspect-ratio:1}
+.ringw svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringw .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.2rem;font-weight:900}
+.ring-bg{stroke:var(--blue);opacity:.45}
+.ring-fg{stroke:var(--accent);transition:stroke-dashoffset .2s linear}
+.stepname{font-size:1.9rem;font-weight:900}
+.instr{font-size:1.2rem;min-height:3.2em}
+.dots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:var(--surface);font-size:.85rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dot.done{background:var(--green)}.dot.now{background:var(--yellow)}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;background:var(--surface);border:3px solid var(--ink);border-radius:28px;padding:12px}
+#mouthWrap,#propWrap{width:100%;display:none;flex-direction:column;align-items:center;gap:10px}
+#mouthWrap.on,#propWrap.on{display:flex}
+#mouth{width:100%;max-height:62vh}
+#propSvg{width:min(100%,380px);height:auto;max-height:55vh}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pill{border:3px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:800;background:var(--surface)}
+.pill.on{background:var(--yellow)}
+.cap{font-size:1.15rem;font-weight:800;text-align:center}
+.toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:var(--green);border:4px solid var(--ink);border-radius:30px;padding:16px 36px;font-size:2.4rem;font-weight:900;white-space:nowrap}
+.toast.show{animation:pop 1.6s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+#nextBtn{display:none;position:absolute;right:20px;bottom:20px;font-size:1.8rem;padding:16px 46px;background:var(--green);animation:nudge 1.2s ease-in-out infinite}
+#nextBtn.on{display:block}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.ovl{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 90%,transparent);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;z-index:5}
+.ovl.on{display:flex}
+.ovl h2{font-size:2.4rem}
+.fin{background:var(--bg)}
+.mascot{width:min(52vw,300px);animation:hop 1s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px) rotate(3deg)}}
+.conf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall 3.4s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:760px) and (orientation:portrait){#session.on{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100%}.ringw{width:150px}.ringw .num{font-size:2.8rem}.stage{min-height:360px}}
+</style>
+<section id="session" class="screen" aria-label="Brushing session">
+  <div class="side">
+    <div class="ringw"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="num" id="secs" role="timer" aria-live="off">0</div></div>
+    <div class="stepname" id="stepName"></div>
+    <div class="instr" id="instr"></div>
+    <div class="dots" id="dots" aria-label="Checklist"></div>
+    <div class="ctrls">
+      <button class="btn soft" id="pauseBtn">Break</button>
+      <button class="btn soft" id="endBtn">End</button>
+      <button class="btn soft" id="helpBtn">Help</button>
+      <button class="btn soft" id="sndBtn" aria-pressed="true">Sound</button>
+      <button class="btn soft" id="calmBtn" aria-pressed="false">Calm</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div id="mouthWrap">
+      <svg id="mouth" viewBox="0 0 600 400" role="img" aria-label="A mouth being brushed, dirt fades as the brush moves"></svg>
+      <div class="pills" id="pills"><span class="pill">Outside</span><span class="pill">Inside</span><span class="pill">Top</span></div>
+      <div class="cap" id="phaseCap"></div>
+    </div>
+    <div id="propWrap"><svg id="propSvg" viewBox="0 0 300 260" role="img" aria-label="Step picture"></svg></div>
+    <div class="toast" id="toast">Good job!</div>
+    <button class="btn go" id="nextBtn">Next</button>
+  </div>
+  <div class="ovl" id="pauseOvl"><h2>Break time</h2><p>Take a breath. Press the button when you are ready.</p><button class="btn go" id="resumeBtn">Keep going</button></div>
+  <div class="ovl" id="endOvl"><h2>Brushing finished</h2><p id="endTxt"></p><div class="ctrls"><button class="btn go" id="againBtn2">Brush again</button><button class="btn soft" id="homeBtn2">Back to home</button></div></div>
+  <div class="ovl" id="helpOvl"><h2>Need help?</h2><p>Raise your hand. A grown-up will come.</p><button class="btn go" id="helpClose">OK</button></div>
+  <div class="ovl fin" id="finOvl">
+    <svg class="mascot" viewBox="0 0 100 110" aria-hidden="true"><path d="M30 14c-12 2-18 14-15 30 2 12 6 18 8 30 1 8 6 12 9 3l4-16c2-5 8-5 10 0l4 16c3 9 8 5 9-3 2-12 6-18 8-30 3-16-3-28-15-30-6-1-10 3-15 3s-4-4-7-3z" transform="translate(2 4) scale(.95)" fill="#fff" stroke="#4A4A4A" stroke-width="3.5" stroke-linejoin="round"/><g transform="translate(-5 0)"><path d="M36 44q4-6 8 0M58 44q4-6 8 0" fill="none" stroke="#4A4A4A" stroke-width="3.5" stroke-linecap="round"/><path d="M42 54q9 10 18 0z" fill="#F7A8B8" stroke="#4A4A4A" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="53" r="4.5" fill="#FFC9D6"/><circle cx="71" cy="53" r="4.5" fill="#FFC9D6"/></g><path d="M82 14l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM12 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#FFE08A" stroke="#4A4A4A" stroke-width="1.5"/></svg>
+    <h2>Clean teeth! Great brushing!</h2>
+    <div class="ctrls"><button class="btn go" id="againBtn">Brush again</button><button class="btn soft" id="homeBtn">Back to home</button></div>
+  </div>
+</section>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var screens=["home","intro","session","parent"];
+function show(id){screens.forEach(function(s){$("#"+s).classList.toggle("on",s===id)})}
+
+/* ---------- home tiles ---------- */
+var S='fill="none" stroke="#4A4A4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+var icons={
+ brush:'<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-35 50 50)"><rect x="40" y="44" width="52" height="12" rx="6" fill="#A8DCFA" stroke="#4A4A4A" stroke-width="4"/><rect x="8" y="38" width="34" height="24" rx="6" fill="#fff" stroke="#4A4A4A" stroke-width="4"/><path d="M16 38v-8M24 38v-8M32 38v-8" stroke="#3FA4E0" stroke-width="5" stroke-linecap="round"/></g><circle cx="78" cy="22" r="4" fill="#fff" stroke="#4A4A4A" stroke-width="2.5"/><circle cx="88" cy="34" r="3" fill="#fff" stroke="#4A4A4A" stroke-width="2.5"/></svg>',
+ hands:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 80V46c0-5 8-5 8 0V30c0-5 8-5 8 0v-4c0-5 8-5 8 0v6c0-5 8-5 8 0v26c0 14-8 22-20 22s-12-4-12-4z" fill="#FFD9B5" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round"/><circle cx="20" cy="30" r="9" fill="#fff" stroke="#4A4A4A" stroke-width="3"/><circle cx="78" cy="24" r="7" fill="#fff" stroke="#4A4A4A" stroke-width="3"/><circle cx="84" cy="48" r="10" fill="#fff" stroke="#4A4A4A" stroke-width="3"/><circle cx="14" cy="58" r="5" fill="#fff" stroke="#4A4A4A" stroke-width="3"/></svg>',
+ shower:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 24h40a22 22 0 0 1 22 22" '+S+'/><path d="M30 46h50a2 2 0 0 0 0-0z" '+S+'/><path d="M26 44a24 14 0 0 1 48 0z" fill="#A8DCFA" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round"/><path d="M32 56v10M44 56v18M56 56v10M68 56v18M38 78v8M50 84v8M62 78v8" '+S+' stroke="#3FA4E0"/></svg>',
+ nails:'<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#FFD9B5" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round"><rect x="16" y="34" width="14" height="40" rx="7"/><rect x="34" y="20" width="14" height="54" rx="7"/><rect x="52" y="16" width="14" height="58" rx="7"/><rect x="70" y="28" width="14" height="46" rx="7"/><path d="M14 70h72v10a14 14 0 0 1-14 14H28a14 14 0 0 1-14-14z"/></g><g fill="#FFC9D6" stroke="#4A4A4A" stroke-width="2.5"><rect x="18" y="37" width="10" height="9" rx="4"/><rect x="36" y="23" width="10" height="9" rx="4"/><rect x="54" y="19" width="10" height="9" rx="4"/><rect x="72" y="31" width="10" height="9" rx="4"/></g></svg>',
+ clothes:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M6 20q44 14 88 0" '+S+'/><path d="M30 24l-14 8 6 12 8-4v34h32V40l8 4 6-12-14-8q-6 8-16 8t-16-8z" fill="#C8F0C8" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round" transform="translate(0 4)"/><rect x="26" y="14" width="8" height="16" rx="3" fill="#FFE08A" stroke="#4A4A4A" stroke-width="3"/><rect x="66" y="14" width="8" height="16" rx="3" fill="#FFE08A" stroke="#4A4A4A" stroke-width="3"/></svg>',
+ cover:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="46" cy="50" r="30" fill="#FFE9C4" stroke="#4A4A4A" stroke-width="4"/><path d="M32 40q4-5 8 0M52 40q4-5 8 0" '+S+' stroke-width="3.5"/><path d="M34 58h30a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8H44a14 14 0 0 1-14-14z" fill="#FFD9B5" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round" transform="translate(4 -4)"/><path d="M84 34l10-6M86 48h10M84 62l10 6" '+S+' stroke-width="3.5"/></svg>'
+};
+var tiles=[["brush","Brush your teeth","twice a day",true],["hands","Wash your hands","with soap",false],["shower","Bath or shower","every day",false],["nails","Nails","short and clean",false],["clothes","Clean clothes","fresh to wear",false],["cover","Cover your mouth","when coughing or sneezing",false]];
+$("#tiles").innerHTML=tiles.map(function(t){
+  return t[3]?'<button class="tile live" id="brushTile" aria-label="Brush your teeth. Open">'+icons[t[0]]+'<strong>'+t[1]+'</strong><small>'+t[2]+'</small></button>'
+   :'<div class="tile off" aria-disabled="true">'+icons[t[0]]+'<strong>'+t[1]+'</strong><small>Coming soon</small></div>'}).join("");
+
+$("#brushTile").onclick=function(){
+  var t=this; t.classList.add("spin");
+  setTimeout(function(){t.classList.remove("spin");show("intro");setSide(false)},document.body.classList.contains("calm")?0:700);
+};
+
+/* ---------- intro ---------- */
+function setSide(b){$("#flipin").classList.toggle("back",b);$("#sideF").setAttribute("aria-pressed",!b);$("#sideB").setAttribute("aria-pressed",b)}
+$("#sideF").onclick=function(){setSide(false)};
+$("#sideB").onclick=function(){setSide(true)};
+$("#backHome").onclick=function(){show("home")};
+var opt={sound:true,calm:false,fast:false};
+function toggle(k){opt[k]=!opt[k];sync()}
+function sync(){
+  document.body.classList.toggle("calm",opt.calm);
+  $("#optSound").setAttribute("aria-pressed",opt.sound);$("#optSound").textContent=opt.sound?"Sound on":"Sound off";
+  $("#optCalm").setAttribute("aria-pressed",opt.calm);$("#optFast").setAttribute("aria-pressed",opt.fast);
+  $("#sndBtn").setAttribute("aria-pressed",opt.sound);$("#calmBtn").setAttribute("aria-pressed",opt.calm);
+}
+$("#optSound").onclick=function(){toggle("sound")};$("#sndBtn").onclick=function(){toggle("sound")};
+$("#optCalm").onclick=function(){toggle("calm")};$("#calmBtn").onclick=function(){toggle("calm")};
+$("#optFast").onclick=function(){toggle("fast")};
+
+
+/* ---------- progress (this browser only) ---------- */
+var prog={steps:[0,0,0,0,0,0,0,0],taught:{},name:"",runs:0,last:""};
+try{var raw=localStorage.getItem("hygieneProgress");if(raw){var o=JSON.parse(raw);for(var k in o)prog[k]=o[k]}}catch(e){}
+function save(){try{localStorage.setItem("hygieneProgress",JSON.stringify(prog))}catch(e){}}
+var TOPICS=[["brush","Brush your teeth"],["hands","Wash your hands"],["shower","Bath or shower"],["nails","Nails"],["clothes","Clean clothes"],["cover","Cover your mouth"]];
+function brushDone(){return prog.steps.every(function(v){return v})}
+function lamp(on,label,sub,btn){return '<div class="lamp'+(on?' on':'')+'"><span class="bulb" aria-hidden="true"></span><span>'+label+'<small>'+sub+'</small></span>'+(btn||'')+'</div>'}
+function renderParent(){
+  var n=prog.name||"Your child",c=prog.steps.reduce(function(a,b){return a+b},0);
+  $("#childName").value=prog.name||"";
+  $("#pSum").textContent=n+": "+c+" of 8 toothbrushing steps done"+(prog.last?". Last practice: "+prog.last+".":". No practice yet.");
+  $("#stepLamps").innerHTML=STEPS.map(function(s,i){return lamp(prog.steps[i],(i+1)+". "+s.n,prog.steps[i]?"Done":"Not yet")}).join("");
+  $("#topicLamps").innerHTML=TOPICS.map(function(t){
+    var on=t[0]==="brush"?brushDone():!!prog.taught[t[0]];
+    var btn=t[0]==="brush"?"":'<button class="btn soft" data-t="'+t[0]+'" aria-label="Teacher: toggle '+t[1]+'">'+(on?"Undo":"Mark taught")+'</button>';
+    return lamp(on,t[1],on?"Learned":"Not yet",btn)}).join("");
+  $("#topicLamps").querySelectorAll("button").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-t");prog.taught[k]=!prog.taught[k];save();renderParent()}});
+}
+$("#parentBtn").onclick=function(){renderParent();show("parent")};
+$("#pBack").onclick=function(){show("home")};
+$("#childName").oninput=function(){prog.name=this.value;save();var n=prog.name||"Your child",c=prog.steps.reduce(function(a,b){return a+b},0);$("#pSum").textContent=n+": "+c+" of 8 toothbrushing steps done"+(prog.last?". Last practice: "+prog.last+".":". No practice yet.")};
+var rs=0;$("#pReset").onclick=function(){
+  if(!rs){rs=1;this.textContent="Tap again to reset";var b=this;setTimeout(function(){rs=0;b.textContent="Reset progress"},3000);return}
+  prog.steps=[0,0,0,0,0,0,0,0];prog.taught={};prog.last="";save();rs=0;this.textContent="Reset progress";renderParent();
+};
+
+/* ---------- audio ---------- */
+var ac=null;
+function chime(){
+  if(!opt.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended")ac.resume();
+    [660,880,1100].forEach(function(f,i){
+      var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*0.12;
+      o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.18,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+0.4);
+    });
+  }catch(e){}
+}
+
+/* ---------- steps ---------- */
+var STEPS=[
+ {n:"Get your brush",i:"Pick up your toothbrush.",d:8},
+ {n:"Get your paste",i:"Pick up the toothpaste.",d:8},
+ {n:"Squeeze",i:"A tiny dot, like a pea.",d:8},
+ {n:"Brush area 1",i:"Start at the green dot. Follow the arrow.",d:30},
+ {n:"Brush area 2",i:"Start at the green dot. Follow the arrow.",d:30},
+ {n:"Brush area 3",i:"Start at the green dot. Follow the arrow.",d:30},
+ {n:"Brush area 4",i:"Start at the green dot. Follow the arrow.",d:30},
+ {n:"Spit out",i:"Spit it out. Do not swallow.",d:8}
+];
+var PH=[["Outside","Brush the outside, the side we show when we smile."],["Inside","Open wider. Tilt the brush and brush the inside."],["Top","Open wide. Brush the top, where we chew."]];
+var P='stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+function brushArt(x,y,r){return '<g transform="translate('+x+' '+y+') rotate('+r+')"><rect x="-10" y="-8" width="150" height="16" rx="8" fill="#A8DCFA" '+P+'/><rect x="-70" y="-14" width="66" height="28" rx="8" fill="#fff" '+P+'/><path d="M-62 -14v-14M-50 -14v-14M-38 -14v-14M-26 -14v-14M-14 -14v-14" stroke="#3FA4E0" stroke-width="6" stroke-linecap="round"/></g>'}
+var PROPS=[
+ brushArt(150,140,-20),
+ '<g transform="rotate(-18 150 130)"><path d="M70 100h130l30 14v30l-30 14H70a14 14 0 0 1-14-14v-30a14 14 0 0 1 14-14z" fill="#FFC9D6" '+P+'/><rect x="220" y="108" width="34" height="44" rx="8" fill="#fff" '+P+'/><path d="M84 110v68" '+P+' stroke-width="0"/><path d="M90 120h96M90 140h96" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>',
+ brushArt(150,150,-4)+'<ellipse cx="108" cy="116" rx="22" ry="12" fill="#fff" '+P+'/><ellipse cx="108" cy="116" rx="12" ry="5" fill="#C8F0C8"/>',
+ '',
+ '','','',
+ '<path d="M80 110h120l-12 110a14 14 0 0 1-14 12h-68a14 14 0 0 1-14-12z" fill="#A8DCFA" '+P+'/><path d="M84 140h112" '+P+' stroke-width="3"/><path d="M130 30q10 30 30 40M175 20q4 22 22 34" fill="none" stroke="#3FA4E0" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="80" r="7" fill="#fff" '+P+'/>'
+];
+
+/* ---------- mouth ---------- */
+var NS="http://www.w3.org/2000/svg",mouth=$("#mouth");
+var TX=function(i){return 72+i*76},TC=function(i){return TX(i)+35};
+var dirtSpots=[[18,22,7],[44,36,6],[26,56,5]];
+var mo={};
+function buildMouth(){
+  var h='<rect id="mBody" x="40" y="40" width="520" height="150" rx="90" fill="#F7A8B8" stroke="#4A4A4A" stroke-width="5"/><ellipse id="mTongue" cx="300" cy="250" rx="130" ry="26" fill="#EF8A9E"/>';
+  h+='<g id="up">'; for(var i=0;i<6;i++){h+='<rect x="'+TX(i)+'" y="70" width="70" height="80" rx="24" fill="#fff" stroke="#4A4A4A" stroke-width="4"/>';}
+  h+='<g id="upD"></g><rect id="hlU" x="62" y="56" width="0" height="106" rx="22" fill="#FFE08A" opacity="0" style="mix-blend-mode:multiply"/></g>';
+  h+='<g id="lo">'; for(i=0;i<6;i++){h+='<rect x="'+TX(i)+'" y="150" width="70" height="80" rx="24" fill="#fff" stroke="#4A4A4A" stroke-width="4"/>';}
+  h+='<g id="loD"></g><rect id="hlL" x="62" y="138" width="0" height="106" rx="22" fill="#FFE08A" opacity="0" style="mix-blend-mode:multiply"/></g>';
+  h+='<g id="guide"></g><g id="brush"><g id="brushIn"><rect x="22" y="-5" width="150" height="10" rx="5" fill="#A8DCFA" stroke="#4A4A4A" stroke-width="3"/><rect x="-26" y="-9" width="52" height="18" rx="6" fill="#fff" stroke="#4A4A4A" stroke-width="3"/><rect x="-24" y="-24" width="48" height="15" rx="4" fill="#3FA4E0" stroke="#4A4A4A" stroke-width="2.5"/></g></g><g id="sparks"></g>';
+  mouth.innerHTML=h;
+  ["mBody","mTongue","up","lo","upD","loD","hlU","hlL","guide","brush","brushIn","sparks"].forEach(function(k){mo[k]=mouth.querySelector("#"+k)});
+  /* dirt: 12 teeth x 3 spots */
+  [["upD",70],["loD",150]].forEach(function(r){
+    var s="";for(var i=0;i<6;i++){dirtSpots.forEach(function(d,j){s+='<circle class="dt" data-i="'+i+'" cx="'+(TX(i)+d[0]+(j==1?6:0))+'" cy="'+(r[1]+d[1])+'" r="'+d[2]+'" fill="#BA7517"/>'})}
+    mo[r[0]].innerHTML=s;
+  });
+}
+buildMouth();
+var Q=[{row:"u",a:0,b:2},{row:"u",a:3,b:5},{row:"l",a:5,b:3},{row:"l",a:2,b:0}];
+var openNow=0.1;
+function setDirt(q,lv){ /* lv: array of 3 levels for the 3 teeth of quarter q */
+  var d=Q[q],g=d.row==="u"?mo.upD:mo.loD,lo=Math.min(d.a,d.b);
+  g.querySelectorAll(".dt").forEach(function(c){
+    var i=+c.getAttribute("data-i");if(i<lo||i>lo+2)return;
+    var v=lv[i-lo];c.setAttribute("opacity",v.toFixed(2));c.setAttribute("transform","translate("+(TX(i)+35)+" 0) scale("+(0.4+0.6*v).toFixed(2)+" 1) translate("+(-(TX(i)+35))+" 0)");
+  });
+}
+function drawMouth(q,t,time){
+  var ph=Math.min(2,Math.floor(t*3)),pt=t*3-ph;
+  var target=[0.12,0.8,1][ph];openNow+=(target-openNow)*0.08;
+  var g=22+62*openNow;
+  mo.lo.setAttribute("transform","translate(0 "+g.toFixed(1)+")");
+  mo.mBody.setAttribute("height",(g+210).toFixed(1));
+  mo.mTongue.setAttribute("cy",(150+g+52).toFixed(1));
+  for(var k=0;k<4;k++){
+    var d=Q[k],lv=[];
+    for(var j=0;j<3;j++){
+      var v=1;
+      if(k<q)v=0;else if(k===q){var pp=Math.max(0,Math.min(1,pt*1.3-j*0.15));v=1-Math.max(0,Math.min(1,(ph+pp)/3))}
+      lv.push(v);
+    }
+    /* lower-row quarters run right to left: tooth order j counts from the start tooth */
+    if(d.a>d.b)lv.reverse();
+    setDirt(k,lv);
+  }
+  var cur=Q[q],lower=cur.row==="l",lo=Math.min(cur.a,cur.b);
+  mo.hlU.setAttribute("opacity",lower?0:0.6);mo.hlL.setAttribute("opacity",lower?0.6:0);
+  var hl=lower?mo.hlL:mo.hlU;hl.setAttribute("x",TX(lo)-8);hl.setAttribute("width",3*76+2);
+  /* guide: green dot + arrow along the quarter */
+  var y=lower?(150+g+80+22):48,x1=TC(cur.a),x2=TC(cur.b),dir=x2>x1?1:-1;
+  mo.guide.innerHTML='<circle cx="'+x1+'" cy="'+y+'" r="11" fill="#2E9B5A" stroke="#4A4A4A" stroke-width="3"/><path d="M'+(x1+dir*20)+' '+y+'H'+(x2)+'" stroke="#4A4A4A" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/><path d="M'+(x2-dir*10)+' '+(y-10)+'L'+(x2+dir*6)+' '+y+'L'+(x2-dir*10)+' '+(y+10)+'" fill="none" stroke="#4A4A4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+  /* brush pose */
+  var e=pt<0.5?2*pt*pt:1-Math.pow(-2*pt+2,2)/2; /* ease inside phase */
+  var wig=opt.calm?0:Math.sin(time*14)*5;
+  var cx=cur.a===cur.b?TC(cur.a):TC(cur.a)+(TC(cur.b)-TC(cur.a))*pt+wig,py,rot,flip=false;
+  var bx=cx;
+  if(!lower){
+    if(ph===0){py=108;rot=-38;flip=true}
+    else if(ph===1){py=136;rot=-72;flip=true;bx=cx+10}
+    else{py=150+24;rot=0;flip=false}
+  }else{
+    var lt=150+g;
+    if(ph===0){py=lt+52;rot=38;flip=false}
+    else if(ph===1){py=lt+24;rot=72;flip=false;bx=cx+10}
+    else{py=lt-24;rot=0;flip=true}
+  }
+  mo.brush.setAttribute("transform","translate("+bx.toFixed(1)+" "+py.toFixed(1)+") rotate("+rot+")");
+  mo.brushIn.setAttribute("transform",flip?"scale(1 -1)":"");
+  var pills=$("#pills").children;for(var p=0;p<3;p++)pills[p].classList.toggle("on",p===ph);
+  $("#phaseCap").textContent=PH[ph][1];
+}
+function sparkle(q){
+  if(opt.calm)return;
+  var d=Q[q],lower=d.row==="l",x=(TC(d.a)+TC(d.b))/2,y=lower?300:90,s="";
+  for(var i=0;i<5;i++){var a=i*1.26,r=60;s+='<path d="M'+(x+Math.cos(a)*r)+' '+(y+Math.sin(a)*r*0.6-8)+'l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFE08A" stroke="#4A4A4A" stroke-width="2"><animate attributeName="opacity" from="1" to="0" dur="1.2s" fill="freeze"/></path>'}
+  mo.sparks.innerHTML=s;setTimeout(function(){mo.sparks.innerHTML=""},1300);
+}
+
+/* ---------- session engine ---------- */
+var st={step:0,el:0,run:false,paused:false,ended:false,last:0,raf:0};
+var CIRC=326.7;
+function dur(){var d=STEPS[st.step].d;return opt.fast?Math.max(3,d/6):d}
+function buildDots(){$("#dots").innerHTML=STEPS.map(function(_,i){return '<span class="dot" id="d'+i+'">'+(i+1)+'</span>'}).join("")}
+function setupStep(){
+  var s=STEPS[st.step];st.el=0;st.run=true;st.ended=false;
+  $("#stepName").textContent=s.n;$("#instr").textContent=s.i;
+  $("#nextBtn").classList.remove("on");
+  var isBrush=st.step>=3&&st.step<=6;
+  $("#mouthWrap").classList.toggle("on",isBrush);$("#propWrap").classList.toggle("on",!isBrush);
+  if(!isBrush)$("#propSvg").innerHTML=PROPS[st.step];
+  if(isBrush)openNow=0.1;
+  for(var i=0;i<8;i++){var d=$("#d"+i);d.classList.toggle("done",i<st.step);d.classList.toggle("now",i===st.step)}
+  render(performance.now()/1000);
+}
+function render(time){
+  var D=dur(),left=Math.max(0,D-st.el);
+  $("#secs").textContent=Math.ceil(left-0.001);
+  $("#ringFg").setAttribute("stroke-dashoffset",(CIRC*Math.min(1,st.el/D)).toFixed(1));
+  if(st.step>=3&&st.step<=6)drawMouth(st.step-3,Math.min(0.9999,st.el/D),time);
+  if(st.step===7&&!st.ended&&!opt.calm){}
+}
+function finishStep(){
+  st.run=false;st.ended=true;chime();prog.steps[st.step]=1;prog.last=new Date().toLocaleDateString();save();
+  var t=$("#toast");t.classList.remove("show");void t.offsetWidth;t.classList.add("show");
+  $("#d"+st.step).classList.remove("now");$("#d"+st.step).classList.add("done");
+  if(st.step>=3&&st.step<=6){
+    setDirt(st.step-3,[0,0,0]);sparkle(st.step-3);
+  }
+  var nb=$("#nextBtn");nb.textContent=st.step===7?"Finish":"Next";
+  setTimeout(function(){if(st.ended)nb.classList.add("on")},opt.calm?200:900);
+}
+function loop(ts){
+  var now=ts/1000,dt=Math.min(0.1,now-(st.last||now));st.last=now;
+  if(st.run&&!st.paused){st.el+=dt;if(st.el>=dur()){st.el=dur();render(now);finishStep()}}
+  if(st.run||st.ended)render(now);
+  st.raf=requestAnimationFrame(loop);
+}
+function confetti(){
+  var c="";var cols=["#FFC9D6","#A8DCFA","#FFE08A","#C8F0C8"];
+  if(!opt.calm)for(var i=0;i<26;i++)c+='<i class="conf" style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+cols[i%4]+';animation-delay:'+(Math.random()*3).toFixed(2)+'s"></i>';
+  $("#finOvl").querySelectorAll(".conf").forEach(function(n){n.remove()});
+  $("#finOvl").insertAdjacentHTML("beforeend",c);
+}
+function startSession(){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  st.step=0;st.paused=false;buildDots();
+  ["pauseOvl","helpOvl","finOvl","endOvl"].forEach(function(i){$("#"+i).classList.remove("on")});
+  show("session");sync();setupStep();
+  cancelAnimationFrame(st.raf);st.last=0;st.raf=requestAnimationFrame(loop);
+}
+$("#startBtn").onclick=startSession;
+$("#againBtn").onclick=startSession;
+$("#homeBtn").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;show("home")};
+$("#nextBtn").onclick=function(){
+  if(st.step===7){st.run=false;st.ended=false;$("#finOvl").classList.add("on");confetti();chime();prog.runs++;save();return}
+  st.step++;setupStep();
+};
+ function endNow(){
+  st.run=false;st.paused=false;st.ended=false;
+  var c=prog.steps.reduce(function(a,b){return a+b},0);
+  $("#endTxt").textContent="You finished "+st.step+(st.step===1?" step":" steps")+" this time. Well done for trying.";
+  ["pauseOvl","helpOvl","finOvl"].forEach(function(i){$("#"+i).classList.remove("on")});
+  $("#endOvl").classList.add("on");
+}
+$("#endBtn").onclick=function(){endNow()};
+$("#againBtn2").onclick=startSession;
+$("#homeBtn2").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;$("#endOvl").classList.remove("on");show("home")};
+$("#pauseBtn").onclick=function(){st.paused=true;$("#pauseOvl").classList.add("on")};
+$("#resumeBtn").onclick=function(){st.paused=false;$("#pauseOvl").classList.remove("on")};
+$("#helpBtn").onclick=function(){st.paused=true;$("#helpOvl").classList.add("on")};
+$("#helpClose").onclick=function(){st.paused=false;$("#helpOvl").classList.remove("on")};
+
+/* ---------- wind effect on home ---------- */
+var lastW=0,lastX=0;
+$("#home").addEventListener("pointermove",function(e){
+  if(opt.calm||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+  var now=performance.now();if(now-lastW<50)return;lastW=now;
+  var dir=(e.clientX-lastX)>=0?1:-1;lastX=e.clientX;
+  $("#home").querySelectorAll(".tile,.why li,.def,.top svg,.top h1").forEach(function(el){
+    if(el._b||!el.animate)return;
+    var r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy);
+    var inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    if(!inside&&d>260)return;
+    var k=inside?1:Math.max(0.25,1-d/260);
+    el._b=true;
+    var a=el.animate([
+      {transform:"translate(0,0) rotate(0)"},
+      {transform:"translate("+(8*k*dir)+"px,"+(-14*k)+"px) rotate("+(4*k*dir)+"deg)",offset:.3},
+      {transform:"translate("+(-4*k*dir)+"px,"+(3*k)+"px) rotate("+(-2.5*k*dir)+"deg)",offset:.62},
+      {transform:"translate("+(2*k*dir)+"px,-3px) rotate("+(1*k*dir)+"deg)",offset:.82},
+      {transform:"translate(0,0) rotate(0)"}
+    ],{duration:750,delay:inside?0:Math.min(450,d*1.6),easing:"ease-in-out"});
+    a.onfinish=a.oncancel=function(){el._b=false};
+  });
+});
+sync();
+
+/* hash hooks for quick testing: #brush opens the board, #demo starts a fast session */
+window.__go=function(w){if(w==="intro")show("intro");if(w==="fast"){opt.fast=true;startSession()}};
+})();
+</script>
+</body>
+</html>
