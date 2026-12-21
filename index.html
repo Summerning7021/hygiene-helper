@@ -62,9 +62,10 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 </style>
 <section id="home" class="screen on" aria-label="Hygiene home">
   <div class="top">
-    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 14c-12 2-18 14-15 30 2 12 6 18 8 30 1 8 6 12 9 3l4-16c2-5 8-5 10 0l4 16c3 9 8 5 9-3 2-12 6-18 8-30 3-16-3-28-15-30-6-1-10 3-15 3s-4-4-7-3z" transform="translate(2 2) scale(.95)" fill="#fff" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="42" r="4" fill="#4A4A4A"/><circle cx="62" cy="42" r="4" fill="#4A4A4A"/><path d="M44 52q7 7 14 0" fill="none" stroke="#4A4A4A" stroke-width="3.5" stroke-linecap="round"/><circle cx="33" cy="51" r="4.5" fill="#FFC9D6"/><circle cx="69" cy="51" r="4.5" fill="#FFC9D6"/></svg>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8c3 0 5 2 6.5 5l9 18.5 20.5 3c6 1 7.5 6 3.5 10l-15 14.5 3.5 20.5c1 6-4 9-9 6.5L50 76.5 31.5 86c-5 2.5-10-.5-9-6.5L26 59 11 44.5c-4-4-2.5-9 3.5-10l20.5-3L44 13c1.5-3 3.5-5 6-5z" fill="#FFE08A" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="48" r="4" fill="#4A4A4A"/><circle cx="60" cy="48" r="4" fill="#4A4A4A"/><path d="M44 57q6 6 12 0" fill="none" stroke="#4A4A4A" stroke-width="3.5" stroke-linecap="round"/><circle cx="33" cy="57" r="4.5" fill="#FFC9D6"/><circle cx="67" cy="57" r="4.5" fill="#FFC9D6"/></svg>
     <h1>Hygiene</h1>
-    <button class="btn soft" id="parentBtn" style="margin-left:auto">Parent view</button>
+    <button class="btn soft" id="musicBtn" aria-pressed="true" style="margin-left:auto">Music on</button>
+    <button class="btn soft" id="parentBtn">Parent view</button>
   </div>
   <div class="def">Hygiene means keeping our body and surroundings clean.</div>
   <h2>Good hygiene is important because:</h2>
@@ -81,12 +82,26 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
   <p class="note">Prototype. Only toothbrushing is ready. Timings are a first proposal to test with real children.</p>
 </section>
 
+<style>
+#welcome{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg);text-align:center;padding:24px;border:0;width:100%;font:inherit;color:var(--ink);cursor:pointer}
+#welcome.on{display:flex}
+#welcome svg{width:min(40vw,200px);animation:hop 1.4s ease-in-out infinite}
+#welcome b{font-size:2.2rem}
+#welcome span{background:var(--green);border:3px solid var(--ink);border-radius:999px;padding:14px 40px;font-size:1.5rem;font-weight:900;box-shadow:0 5px 0 var(--ink)}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+</style>
+<button id="welcome" aria-label="Tap to start">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 14c-12 2-18 14-15 30 2 12 6 18 8 30 1 8 6 12 9 3l4-16c2-5 8-5 10 0l4 16c3 9 8 5 9-3 2-12 6-18 8-30 3-16-3-28-15-30-6-1-10 3-15 3s-4-4-7-3z" fill="#fff" stroke="#4A4A4A" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="42" r="4" fill="#4A4A4A"/><circle cx="62" cy="42" r="4" fill="#4A4A4A"/><path d="M44 52q7 7 14 0" fill="none" stroke="#4A4A4A" stroke-width="3.5" stroke-linecap="round"/><circle cx="33" cy="51" r="4.5" fill="#FFC9D6"/><circle cx="69" cy="51" r="4.5" fill="#FFC9D6"/></svg>
+  <b>Hello! Let's keep clean.</b>
+  <span>Tap to start</span>
+</button>
+
 <!-- INTRO: board display -->
 <style>
 #intro{max-width:1000px;margin:0 auto;padding:16px;display:none}
 #intro.on{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:24px;align-items:center}
 .flip{perspective:1400px}
-.flipin{position:relative;aspect-ratio:1055/1491;transition:transform .8s;transform-style:preserve-3d}
+.flipin{position:relative;aspect-ratio:900/1271;transition:transform .8s;transform-style:preserve-3d}
 .flipin.back{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;container-type:inline-size;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff}
 .face img{width:100%;height:100%;display:block}
@@ -105,17 +120,12 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 </style>
 <section id="intro" class="screen" aria-label="Task board">
   <div class="flip"><div class="flipin" id="flipin">
-    <div class="face f"><img src="board-front.webp" alt="Front of the task board: Next, Now with the mouth model, and the 8-step checklist">
+    <div class="face f"><img src="board-front.webp?v=2" alt="Front of the task board: Next, Now with the mouth model, and the 8-step checklist">
       <div class="lb" style="left:24%;top:3.6%;width:72%;height:10%;font-size:6.2cqw">Brush my teeth</div>
       <div class="lb" style="left:5%;top:19%;width:44%;height:7%;font-size:4.6cqw">Next</div>
       <div class="lb" style="left:5%;top:33.6%;width:44%;height:5%;font-size:4.4cqw;display:none">Now</div>
     </div>
-    <div class="face b"><img src="board-back.webp" alt="Back of the task board: name tag, First and Then, adult check, Help and Break cards">
-      <div class="lb" style="left:3%;top:6.5%;width:64%;height:8%;font-size:5cqw">Name tag</div>
-      <div class="lb" style="left:3%;top:40.4%;width:22%;height:3.4%;font-size:3.4cqw">First</div>
-      <div class="lb" style="left:62%;top:29%;width:28%;height:4%;font-size:4cqw;opacity:.6">Then</div>
-      <div class="lb" style="left:3%;top:48%;width:94%;height:4%;font-size:3.4cqw">Adult check</div>
-      <div class="lb" style="left:13.9%;top:60%;width:8%;height:4.4%;font-size:5cqw">I</div><div class="lb" style="left:35.2%;top:60%;width:8%;height:4.4%;font-size:5cqw">G</div><div class="lb" style="left:56.7%;top:60%;width:8%;height:4.4%;font-size:5cqw">V</div><div class="lb" style="left:78.1%;top:60%;width:8%;height:4.4%;font-size:5cqw">P</div>
+    <div class="face b"><img src="board-back.webp?v=2" alt="Back of the task board: name, my favourites, 14-day brushing streak, teacher and parent comments">
     </div>
   </div></div>
   <div class="introtxt">
@@ -153,12 +163,50 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 #topicLamps{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .sum{background:var(--blue);border:3px solid var(--ink);border-radius:22px;padding:14px 18px;font-weight:800}
 .fine{color:var(--muted);font-size:.9rem}
+.card{border:3px solid var(--ink);border-radius:22px;padding:14px 16px;margin:14px 0;background:var(--surface)}
+.card h2{font-size:1.3rem;margin-bottom:8px}
+.card.y{border-color:#E8B93A}.card.b{border-color:#6FB9E8}.card.g{border-color:#7CC77C}
+.wk{display:grid;grid-template-columns:64px repeat(7,minmax(0,1fr));gap:6px;align-items:center;margin:8px 0;text-align:center}
+.wk .lab{text-align:left;font-weight:800;font-size:.9rem}
+.wk .dn{font-size:.8rem;font-weight:800;color:var(--muted)}
+.sb{width:42px;height:42px;max-width:100%;border-radius:50%;border:3px solid var(--ink);font-size:1.2rem;font-weight:900;line-height:1;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#4A4A4A}
+.sb.am{background:#FFF6D6}.sb.pm{background:#E3E8F7}
+.sb.s1{background:#FFD23F}.sb.s2{background:#C8F0C8}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-weight:700;font-size:.95rem}
+.frow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.frow>b{min-width:120px}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--ink)}
+.sw[aria-pressed="true"]{outline:4px solid var(--accent);outline-offset:2px}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:6px 14px;background:var(--surface);font-weight:700;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--yellow)}
+.frow input[type=text],.frow input[type=date]{font:inherit;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;background:var(--surface);color:var(--ink);min-height:40px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.notes label{display:block;font-weight:800;margin-bottom:4px}
+.notes textarea{width:100%;min-height:120px;font:inherit;border:2px solid var(--ink);border-radius:14px;padding:10px;background:var(--surface);color:var(--ink);resize:vertical}
+@media (max-width:480px){.wk{grid-template-columns:44px repeat(7,minmax(0,1fr));gap:3px}.sb{width:34px;height:34px;font-size:1rem}}
 </style>
 <section id="parent" class="screen" aria-label="Parent view">
   <h1>Parent view</h1>
-  <p class="fine">A lit lamp means the child has finished it. A dark lamp means not yet.</p>
+  <p class="fine">This page matches the back of the task board. A lit lamp means the child has finished it. A dark lamp means not yet.</p>
   <div class="pname"><label for="childName"><b>Child's name</b></label><input id="childName" maxlength="30" placeholder="Type a name" autocomplete="off"></div>
   <div class="sum" id="pSum"></div>
+
+  <div class="card b">
+    <h2>14-day brushing streak</h2>
+    <div class="frow"><label for="startDate"><b>Start date</b></label><input type="date" id="startDate"></div>
+    <p class="fine">Tap a circle after each brush. Tap again to change it.</p>
+    <div id="streak"></div>
+    <div class="key"><span>☀ morning</span><span>☾ night</span><span>★ by myself</span><span>✓ with help</span><span>blank = not yet</span></div>
+    <p id="streakSum" style="font-weight:800;margin:10px 0 0"></p>
+  </div>
+
+  <div class="card y">
+    <h2>My favourites</h2>
+    <div class="frow"><b>Brush colour</b><span id="favColour" class="frow" style="margin:0"></span></div>
+    <div class="frow"><b>Paste flavour</b><span id="favFlavour" class="frow" style="margin:0"></span><input type="text" id="flavOther" maxlength="20" placeholder="Other flavour" aria-label="Other flavour"></div>
+    <div class="frow"><b>What helps me</b><span id="favHelps" class="frow" style="margin:0"></span></div>
+  </div>
+
   <h2 style="margin-top:22px">Toothbrushing steps</h2>
   <div class="lamps" id="stepLamps"></div>
   <h2>Hygiene topics</h2>
@@ -249,7 +297,7 @@ body.calm .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 "use strict";
 var $=function(s){return document.querySelector(s)};
 var screens=["home","intro","session","parent"];
-function show(id){screens.forEach(function(s){$("#"+s).classList.toggle("on",s===id)})}
+function show(id){screens.forEach(function(s){$("#"+s).classList.toggle("on",s===id)});if(typeof musicForScreen==="function")musicForScreen(id)}
 
 /* ---------- home tiles ---------- */
 var S='fill="none" stroke="#4A4A4A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
@@ -297,13 +345,54 @@ $("#optFast").onclick=function(){toggle("fast")};
 
 
 /* ---------- progress (this browser only) ---------- */
-var prog={steps:[0,0,0,0,0,0,0,0],taught:{},name:"",runs:0,last:""};
+var prog={steps:[0,0,0,0,0,0,0,0],taught:{},name:"",runs:0,last:"",streak:[],start:"",fav:{colour:"",flavour:"",other:"",helps:[]},notes:{t:"",p:""}};
 try{var raw=localStorage.getItem("hygieneProgress");if(raw){var o=JSON.parse(raw);for(var k in o)prog[k]=o[k]}}catch(e){}
+if(!Array.isArray(prog.streak)||prog.streak.length!==28)prog.streak=new Array(28).fill(0);
+prog.fav=prog.fav||{colour:"",flavour:"",other:"",helps:[]};prog.fav.helps=prog.fav.helps||[];prog.notes=prog.notes||{t:"",p:""};
 function save(){try{localStorage.setItem("hygieneProgress",JSON.stringify(prog))}catch(e){}}
 var TOPICS=[["brush","Brush your teeth"],["hands","Wash your hands"],["shower","Bath or shower"],["nails","Nails"],["clothes","Clean clothes"],["cover","Cover your mouth"]];
 function brushDone(){return prog.steps.every(function(v){return v})}
 function lamp(on,label,sub,btn){return '<div class="lamp'+(on?' on':'')+'"><span class="bulb" aria-hidden="true"></span><span>'+label+'<small>'+sub+'</small></span>'+(btn||'')+'</div>'}
+var COLOURS=[["blue","#A8DCFA"],["pink","#FFC9D6"],["green","#C8F0C8"],["yellow","#FFE08A"],["purple","#D8C4F2"]];
+var FLAVOURS=["Mint","Strawberry","Orange"],HELPS=["Song","Timer","Mirror","Sticker"],SYM=["","★","✓"];
+function dayLabel(i){
+  if(!prog.start)return "Day "+(i+1);
+  var d=new Date(prog.start+"T00:00:00");if(isNaN(d))return "Day "+(i+1);
+  d.setDate(d.getDate()+i);return d.getDate()+"/"+(d.getMonth()+1);
+}
+function renderStreak(){
+  var h="";
+  for(var w=0;w<2;w++){
+    h+='<div class="wk"><span class="lab">Week '+(w+1)+'</span>';
+    for(var d=0;d<7;d++)h+='<span class="dn">'+dayLabel(w*7+d)+'</span>';
+    ["am","pm"].forEach(function(t,ti){
+      h+='<span class="lab">'+(ti?"☾ Night":"☀ Morning")+'</span>';
+      for(var d=0;d<7;d++){var i=(w*7+d)*2+ti,v=prog.streak[i];
+        h+='<button class="sb '+t+(v?' s'+v:'')+'" data-i="'+i+'" aria-label="'+dayLabel(w*7+d)+' '+(ti?"night":"morning")+': '+(v===1?"by myself":v===2?"with help":"not yet")+'">'+SYM[v]+'</button>';}
+    });
+    h+='</div>';
+  }
+  $("#streak").innerHTML=h;
+  $("#streak").querySelectorAll(".sb").forEach(function(b){b.onclick=function(){var i=+b.getAttribute("data-i");prog.streak[i]=(prog.streak[i]+1)%3;save();renderStreak()}});
+  var done=prog.streak.filter(function(v){return v}).length,self=prog.streak.filter(function(v){return v===1}).length,run=0;
+  for(var k=0;k<14;k++){if(prog.streak[k*2]&&prog.streak[k*2+1])run++;else if(run&&!(prog.streak[k*2]||prog.streak[k*2+1]))break;}
+  var best=0,cur=0;for(k=0;k<14;k++){if(prog.streak[k*2]&&prog.streak[k*2+1]){cur++;best=Math.max(best,cur)}else cur=0}
+  $("#streakSum").textContent="Brushed "+done+" of 28 times. By myself: "+self+". Longest run of full days (morning and night): "+best+".";
+}
+function renderFav(){
+  $("#favColour").innerHTML=COLOURS.map(function(c){return '<button class="sw" style="background:'+c[1]+'" data-c="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+(prog.fav.colour===c[0])+'"></button>'}).join("");
+  $("#favColour").querySelectorAll("button").forEach(function(b){b.onclick=function(){var c=b.getAttribute("data-c");prog.fav.colour=prog.fav.colour===c?"":c;save();renderFav()}});
+  $("#favFlavour").innerHTML=FLAVOURS.map(function(f){return '<button class="chip" data-f="'+f+'" aria-pressed="'+(prog.fav.flavour===f)+'">'+f+'</button>'}).join("");
+  $("#favFlavour").querySelectorAll("button").forEach(function(b){b.onclick=function(){var f=b.getAttribute("data-f");prog.fav.flavour=prog.fav.flavour===f?"":f;save();renderFav()}});
+  $("#flavOther").value=prog.fav.other||"";
+  $("#favHelps").innerHTML=HELPS.map(function(f){return '<button class="chip" data-h="'+f+'" aria-pressed="'+(prog.fav.helps.indexOf(f)>-1)+'">'+f+'</button>'}).join("");
+  $("#favHelps").querySelectorAll("button").forEach(function(b){b.onclick=function(){var f=b.getAttribute("data-h"),i=prog.fav.helps.indexOf(f);if(i>-1)prog.fav.helps.splice(i,1);else prog.fav.helps.push(f);save();renderFav()}});
+}
+$("#flavOther").oninput=function(){prog.fav.other=this.value;save()};
+$("#startDate").onchange=function(){prog.start=this.value;save();renderStreak()};
 function renderParent(){
+  $("#startDate").value=prog.start||"";
+  renderStreak();renderFav();
   var n=prog.name||"Your child",c=prog.steps.reduce(function(a,b){return a+b},0);
   $("#childName").value=prog.name||"";
   $("#pSum").textContent=n+": "+c+" of 8 toothbrushing steps done"+(prog.last?". Last practice: "+prog.last+".":". No practice yet.");
@@ -319,7 +408,7 @@ $("#pBack").onclick=function(){show("home")};
 $("#childName").oninput=function(){prog.name=this.value;save();var n=prog.name||"Your child",c=prog.steps.reduce(function(a,b){return a+b},0);$("#pSum").textContent=n+": "+c+" of 8 toothbrushing steps done"+(prog.last?". Last practice: "+prog.last+".":". No practice yet.")};
 var rs=0;$("#pReset").onclick=function(){
   if(!rs){rs=1;this.textContent="Tap again to reset";var b=this;setTimeout(function(){rs=0;b.textContent="Reset progress"},3000);return}
-  prog.steps=[0,0,0,0,0,0,0,0];prog.taught={};prog.last="";save();rs=0;this.textContent="Reset progress";renderParent();
+  prog.steps=[0,0,0,0,0,0,0,0];prog.taught={};prog.last="";prog.streak=new Array(28).fill(0);prog.start="";prog.fav={colour:"",flavour:"",other:"",helps:[]};prog.notes={t:"",p:""};save();rs=0;this.textContent="Reset progress";renderParent();
 };
 
 /* ---------- audio ---------- */
@@ -375,6 +464,82 @@ function puff(){ /* short spit sound */
     src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
   }catch(e){}
 }
+
+/* ---------- calm home music (made in code, no file) ---------- */
+var mus={want:true,on:false,master:null,timer:0,next:0,bar:0,beat:0};
+/* original gentle piano lullaby in 3/4, about 66 beats a minute */
+var LH=[[48,55,64],[45,52,60],[41,48,57],[43,50,59],[48,55,64],[45,52,60],[38,45,53],[43,50,59]];
+var RH=[[[76,2],[79,1]],[[76,2],[72,1]],[[77,2],[76,1]],[[74,3]],[[76,2],[79,1]],[[81,2],[79,1]],[[77,1],[76,1],[74,1]],[[74,2],[71,1]]];
+var BEAT=60/66;
+function hz(m){return 440*Math.pow(2,(m-69)/12)}
+function piano(m,t,vel){
+  var f=hz(m),len=m<60?3.2:2.4,out=ac.createGain(),lp=ac.createBiquadFilter();
+  lp.type="lowpass";lp.frequency.setValueAtTime(Math.min(5000,f*7),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*1.6),t+len*0.6);
+  out.gain.setValueAtTime(0.0001,t);out.gain.exponentialRampToValueAtTime(vel,t+0.006);
+  out.gain.exponentialRampToValueAtTime(vel*0.35,t+0.35);out.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  [[1,1],[2,0.45],[3,0.18],[4,0.08]].forEach(function(h){
+    var o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f*h[0]*(1+0.0004*h[0]*h[0]);g.gain.value=h[1];
+    o.connect(g);g.connect(lp);o.start(t);o.stop(t+len+0.05);
+  });
+  lp.connect(out);out.connect(mus.master);if(mus.verb)out.connect(mus.verb);
+}
+function makeVerb(){
+  try{
+    var n=Math.floor(ac.sampleRate*2.2),ir=ac.createBuffer(2,n,ac.sampleRate);
+    for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+    var cv=ac.createConvolver();cv.buffer=ir;var g=ac.createGain();g.gain.value=0.35;cv.connect(g);g.connect(mus.master);return cv;
+  }catch(e){return null}
+}
+function musicTick(){
+  while(mus.next<ac.currentTime+0.8){
+    var bar=mus.bar%8,t=mus.next,ch=LH[bar];
+    /* left hand: low note, then the two upper notes, one per beat */
+    piano(ch[0],t,0.10);piano(ch[1],t+BEAT,0.06);piano(ch[2],t+2*BEAT,0.06);
+    var off=0;RH[bar].forEach(function(n){piano(n[0],t+off*BEAT,0.09);off+=n[1]});
+    mus.next+=3*BEAT;mus.bar++;
+  }
+}
+function musicStart(){
+  if(mus.on||!mus.want)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=="running")ac.resume();
+    mus.master=ac.createGain();mus.master.gain.value=0.0001;mus.master.connect(ac.destination);
+    mus.master.gain.exponentialRampToValueAtTime(0.9,ac.currentTime+2.5);
+    mus.verb=makeVerb();mus.next=ac.currentTime+0.1;mus.bar=0;mus.on=true;
+    musicTick();mus.timer=setInterval(musicTick,200);
+  }catch(e){mus.on=false}
+}
+function musicStop(){
+  if(!mus.on)return;mus.on=false;clearInterval(mus.timer);
+  try{var m=mus.master;m.gain.cancelScheduledValues(ac.currentTime);m.gain.setValueAtTime(Math.max(0.0001,m.gain.value),ac.currentTime);m.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+1);setTimeout(function(){try{m.disconnect()}catch(e){}},1200)}catch(e){}
+}
+function musicForScreen(id){if(id==="home"&&mus.want&&ac)musicStart();else if(id!=="home")musicStop()}
+function syncMusicBtn(){$("#musicBtn").setAttribute("aria-pressed",mus.want);$("#musicBtn").textContent=mus.want?"Music on":"Music off"}
+try{if(localStorage.getItem("hygieneMusic")==="off")mus.want=false}catch(e){}
+syncMusicBtn();
+$("#musicBtn").onclick=function(e){
+  e.stopPropagation();mus.want=!mus.want;syncMusicBtn();
+  try{localStorage.setItem("hygieneMusic",mus.want?"on":"off")}catch(e2){}
+  if(mus.want)musicStart();else musicStop();
+};
+/* browsers only allow sound after a tap, so the music starts on the first tap on the home page */
+$("#home").addEventListener("pointerdown",function(){if($("#home").classList.contains("on"))musicStart()});
+$("#home").addEventListener("keydown",function(){if($("#home").classList.contains("on"))musicStart()});
+/* try to play as soon as the page opens; if the browser blocks it, show a "Tap to start" screen */
+function tryAutoplay(){
+  if(!mus.want)return;
+  musicStart();
+  setTimeout(function(){
+    if(!ac||ac.state!=="running")$("#welcome").classList.add("on");
+  },400);
+}
+$("#welcome").onclick=function(){
+  this.classList.remove("on");
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(!mus.on)musicStart();
+};
+tryAutoplay();
 
 /* ---------- steps ---------- */
 var STEPS=[
