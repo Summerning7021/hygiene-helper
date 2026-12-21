@@ -335,6 +335,45 @@ function chime(){
   }catch(e){}
 }
 
+/* ---------- brushing sound (made in code, no file) ---------- */
+var bs=null;
+function brushSound(){
+  if(bs)return bs;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    var len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;last=0.7*last+0.3*w;d[i]=w*0.6+last*0.4}
+    var src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+    var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3200;bp.Q.value=0.7;
+    var hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=900;
+    var g=ac.createGain();g.gain.value=0;
+    src.connect(bp);bp.connect(hp);hp.connect(g);g.connect(ac.destination);src.start();
+    bs={g:g,bp:bp};
+  }catch(e){bs=null}
+  return bs;
+}
+function updateBrushSound(time){
+  var on=opt.sound&&st.run&&!st.paused&&st.step>=3&&st.step<=6&&$("#session").classList.contains("on");
+  if(!on){if(bs)bs.g.gain.setTargetAtTime(0,ac.currentTime,0.03);return}
+  var b=brushSound();if(!b)return;
+  if(ac.state==="suspended")ac.resume();
+  var stroke=Math.abs(Math.sin(time*14));            /* matches the brush wiggle: about 4 strokes a second */
+  b.g.gain.setTargetAtTime(0.02+0.16*stroke*stroke,ac.currentTime,0.015);
+  b.bp.frequency.setTargetAtTime(2600+1200*stroke,ac.currentTime,0.02);
+}
+function puff(){ /* short spit sound */
+  if(!opt.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    var n=Math.floor(ac.sampleRate*0.35),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    var src=ac.createBufferSource();src.buffer=buf;
+    var f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=1400;
+    var g=ac.createGain();g.gain.value=0.35;
+    src.connect(f);f.connect(g);g.connect(ac.destination);src.start();
+  }catch(e){}
+}
+
 /* ---------- steps ---------- */
 var STEPS=[
  {n:"Get your brush",i:"Pick up your toothbrush.",d:8},
@@ -445,7 +484,7 @@ var CIRC=326.7;
 function dur(){var d=STEPS[st.step].d;return opt.fast?Math.max(3,d/6):d}
 function buildDots(){$("#dots").innerHTML=STEPS.map(function(_,i){return '<span class="dot" id="d'+i+'">'+(i+1)+'</span>'}).join("")}
 function setupStep(){
-  var s=STEPS[st.step];st.el=0;st.run=true;st.ended=false;
+  var s=STEPS[st.step];st.el=0;st.run=true;st.ended=false;st.puffed=false;
   $("#stepName").textContent=s.n;$("#instr").textContent=s.i;
   $("#nextBtn").classList.remove("on");
   var isBrush=st.step>=3&&st.step<=6;
@@ -476,6 +515,8 @@ function loop(ts){
   var now=ts/1000,dt=Math.min(0.1,now-(st.last||now));st.last=now;
   if(st.run&&!st.paused){st.el+=dt;if(st.el>=dur()){st.el=dur();render(now);finishStep()}}
   if(st.run||st.ended)render(now);
+  updateBrushSound(now);
+  if(st.step===7&&st.run&&!st.paused&&!st.puffed&&st.el>1.2){st.puffed=true;puff()}
   st.raf=requestAnimationFrame(loop);
 }
 function confetti(){
@@ -493,7 +534,7 @@ function startSession(){
 }
 $("#startBtn").onclick=function(){stopVid();startSession()};
 $("#againBtn").onclick=startSession;
-$("#homeBtn").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;show("home")};
+$("#homeBtn").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;if(bs)bs.g.gain.value=0;show("home")};
 $("#nextBtn").onclick=function(){
   if(st.step===7){st.run=false;st.ended=false;$("#finOvl").classList.add("on");confetti();chime();prog.runs++;save();return}
   st.step++;setupStep();
@@ -507,7 +548,7 @@ $("#nextBtn").onclick=function(){
 }
 $("#endBtn").onclick=function(){endNow()};
 $("#againBtn2").onclick=startSession;
-$("#homeBtn2").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;$("#endOvl").classList.remove("on");show("home")};
+$("#homeBtn2").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;if(bs)bs.g.gain.value=0;$("#endOvl").classList.remove("on");show("home")};
 $("#pauseBtn").onclick=function(){st.paused=true;$("#pauseOvl").classList.add("on")};
 $("#resumeBtn").onclick=function(){st.paused=false;$("#pauseOvl").classList.remove("on")};
 $("#helpBtn").onclick=function(){st.paused=true;$("#helpOvl").classList.add("on")};
