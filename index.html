@@ -194,6 +194,8 @@ body.calm *,body.calm *::before,body.calm *::after{animation:none!important;tran
 .cap{font-size:1.15rem;font-weight:800;text-align:center}
 .toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;background:var(--green);border:4px solid var(--ink);border-radius:30px;padding:16px 36px;font-size:2.4rem;font-weight:900;white-space:nowrap}
 .toast.show{animation:pop 1.6s ease forwards}
+body.calm .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media (prefers-reduced-motion:reduce){.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
 #nextBtn{display:none;position:absolute;right:20px;bottom:20px;font-size:1.8rem;padding:16px 46px;background:var(--green);animation:nudge 1.2s ease-in-out infinite}
 #nextBtn.on{display:block}
@@ -344,8 +346,8 @@ function brushSound(){
     var len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0),last=0;
     for(var i=0;i<len;i++){var w=Math.random()*2-1;last=0.7*last+0.3*w;d[i]=w*0.6+last*0.4}
     var src=ac.createBufferSource();src.buffer=buf;src.loop=true;
-    var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3200;bp.Q.value=0.7;
-    var hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=900;
+    var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=3200;bp.Q.value=0.5;
+    var hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=600;
     var g=ac.createGain();g.gain.value=0;
     src.connect(bp);bp.connect(hp);hp.connect(g);g.connect(ac.destination);src.start();
     bs={g:g,bp:bp};
@@ -358,7 +360,7 @@ function updateBrushSound(time){
   var b=brushSound();if(!b)return;
   if(ac.state==="suspended")ac.resume();
   var stroke=Math.abs(Math.sin(time*14));            /* matches the brush wiggle: about 4 strokes a second */
-  b.g.gain.setTargetAtTime(0.02+0.16*stroke*stroke,ac.currentTime,0.015);
+  b.g.gain.setTargetAtTime(0.12+0.78*stroke*stroke,ac.currentTime,0.015);
   b.bp.frequency.setTargetAtTime(2600+1200*stroke,ac.currentTime,0.02);
 }
 function puff(){ /* short spit sound */
@@ -503,7 +505,7 @@ function render(time){
 }
 function finishStep(){
   st.run=false;st.ended=true;chime();prog.steps[st.step]=1;prog.last=new Date().toLocaleDateString();save();
-  var t=$("#toast");t.classList.remove("show");void t.offsetWidth;t.classList.add("show");
+  var t=$("#toast");t.classList.remove("show");void t.offsetWidth;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},1600);
   $("#d"+st.step).classList.remove("now");$("#d"+st.step).classList.add("done");
   if(st.step>=3&&st.step<=6){
     setDirt(st.step-3,[0,0,0]);sparkle(st.step-3);
@@ -525,8 +527,9 @@ function confetti(){
   $("#finOvl").querySelectorAll(".conf").forEach(function(n){n.remove()});
   $("#finOvl").insertAdjacentHTML("beforeend",c);
 }
+function unlockAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")ac.resume();brushSound()}catch(e){}}
 function startSession(){
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  unlockAudio();
   st.step=0;st.paused=false;buildDots();
   ["pauseOvl","helpOvl","finOvl","endOvl"].forEach(function(i){$("#"+i).classList.remove("on")});
   show("session");sync();setupStep();
@@ -537,7 +540,7 @@ $("#againBtn").onclick=startSession;
 $("#homeBtn").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;if(bs)bs.g.gain.value=0;show("home")};
 $("#nextBtn").onclick=function(){
   if(st.step===7){st.run=false;st.ended=false;$("#finOvl").classList.add("on");confetti();chime();prog.runs++;save();return}
-  st.step++;setupStep();
+  unlockAudio();st.step++;setupStep();
 };
  function endNow(){
   st.run=false;st.paused=false;st.ended=false;
@@ -550,7 +553,7 @@ $("#endBtn").onclick=function(){endNow()};
 $("#againBtn2").onclick=startSession;
 $("#homeBtn2").onclick=function(){cancelAnimationFrame(st.raf);st.run=false;if(bs)bs.g.gain.value=0;$("#endOvl").classList.remove("on");show("home")};
 $("#pauseBtn").onclick=function(){st.paused=true;$("#pauseOvl").classList.add("on")};
-$("#resumeBtn").onclick=function(){st.paused=false;$("#pauseOvl").classList.remove("on")};
+$("#resumeBtn").onclick=function(){unlockAudio();st.paused=false;$("#pauseOvl").classList.remove("on")};
 $("#helpBtn").onclick=function(){st.paused=true;$("#helpOvl").classList.add("on")};
 $("#helpClose").onclick=function(){st.paused=false;$("#helpOvl").classList.remove("on")};
 
